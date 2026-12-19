@@ -1,0 +1,33 @@
+      --set up virtual env
+      python -m venv venv
+        source venv/bin/activate  
+        python -m pip install -r requirements.txt
+
+     --run project  : python app.py
+
+
+     5) push code to github
+
+            > git init
+
+            > git config --global user.name "toolsknowledge"
+            > git config --global user.email "samba.pendela@gmail.com"
+            > git add .
+            > git commit -m "appln ready"
+            > git remote add origin https://github.com/toolsknowledge/realtime-flow-appln.git
+            > git push -u origin main
+
+
+            6) create dev branch and push the code
+
+        > git switch -c dev
+
+        > git push -u origin dev
+
+        > git branch -a
+
+
+ git add .
+ git commit -m "appln ready"
+            git remote add origin https://github.com/toolsknowledge/realtime-flow-appln.git
+            > git push -u origin main
