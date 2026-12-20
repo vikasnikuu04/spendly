@@ -1,0 +1,61 @@
+claude dcommands
+> /exit = close current sessin
+> in terminal type :  claude -r  ...this will resume any claude session  even that session in closed , select sesiosn and it will resume
+> /resume : to switch from 1 sesion to another sesison  
+> yo can rename session , ese clayuude will gve first questn as session name'
+  --  /rename <gve new seesion name
+  check session is rename:  claude -r. , you will see new session name
+> commit frequently commit in session when you achieve a milestome
+> /btw - thi is sto ask any questions, this is not relate dto your feature.
+ Sudeenly you have a question in mind and you can ask .. the aske dquestion will notbe partt of your main question and 
+ will not pollute your  current session context
+ or just for a reference look up 
+ > /export  file.md. : this wll export the current conversation. 
+ You canlater prvide this file as context  while refactoringf and you can make chnages in teh code
+> /logout : simply o logout fom claude account . Happens when a user has. apersonal an soffic eacct an dwan to switch
+ To login agin after logiut ,  type  in the terminal : claude. or /login
+> /login 
+> /model : will show tehmodels and user can select and switc models
+> /usage: show show uch you have used your planning , You should always be under that limit
+    1. current session 
+    2. weekly usage
+
+Note: if you use opus , will use these session s fast
+
+
+--common powerful user pattern using models:
+1. fable, 2. opus, 3. sonnet , 4. haiku (fastest and cheapeat , for simple and repittaive tasks)
+parameters: speed , quality  and token cost 
+
+
+1. opus - for planning phase 
+  where you are thnking architcture, writing specs and  making decisons
+2. sonnet : for implementation phase 
+  where thinking is done via Opus models and
+now you need rekiable code generation 
+
+
+> /stats : helps in understanding usage behaviour
+> /insights : based on your usage wikl generate a detailed report; 
+mentioned how you are using claude code and also how you can improve your usage bahviour.
+Itgenerate s htnml file havinh all details
+
+> /config : opens the config panel and you can change the claude confugration 
+> /permissions : you can manage tools allow or deny permisisons 
+3 permisssions categories-
+   1. for me  at local for this project only .
+   2. for all those who will fork this repo
+   3. for all projects under my user
+
+ allow - clausde will always allow   usuig that tool and wont ask always
+ ask - clausde will always ask before usuig that tool
+ deny - if yu add that tool under denythen claude will never use that tool
+ 
+
+ > /theme : you can change clsude theme
+
+ > /voice : you can turn on the voice mode .  Turned on voice mode (hold). 
+   Hold space to record. Dictation language: en (/config to change).
+   To turned off voice mode, again put : /voice
+ 
+

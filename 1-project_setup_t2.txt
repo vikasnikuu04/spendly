@@ -1,0 +1,27 @@
+    1) set up virtual env
+      python -m venv venv
+        source venv/bin/activate  
+        python -m pip install -r requirements.txt
+
+    2 ) run project  : python app.py
+
+
+  3 ) Set up github 
+     
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/vikasnikuu04/spendly.git
+git push -u origin main
+ 
+
+4) push project local code to remote in main branch
+ git add .
+ git commit -m "appln ready"
+ git push -u origin main
+
+ 5 ) repo - https://github.com/vikasnikuu04/spendly
+
+
+ 

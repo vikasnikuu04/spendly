@@ -1,0 +1,10 @@
+1. update hero sectcion 
+2. update footer section - add 2 new links 
+-- us eprompt forn the file  :https://github.com/campusx-official/spendly/blob/main/file.txt
+
+
+
+
+@ symbol directs claude to make chngae in that file only
+
+@<filename>
