@@ -1,4 +1,4 @@
-Add two links to the footer in @templates/base.html:
+Part 1 ----Add two links to the footer in @templates/base.html:
 
 - "Terms and Conditions"
 - "Privacy Policy"
@@ -8,7 +8,7 @@ Point both to "#" as placeholder hrefs since the pages don't exist yet.
 
 Do not modify anything else on the page.
 
-git commit -m "landing: add terms and privacy links to footer”
+--> git commit -m "landing: add terms and privacy links to footer”
 
 Create a "Terms and Conditions" page for Spendly.
 
@@ -23,7 +23,7 @@ landing.html.
 3. In @templates/landing.html, update the "Terms and Conditions"
 footer link href from "#" to "/terms".
 
-git commit -m "landing: add terms and conditions page and route”
+--> git commit -m "landing: add terms and conditions page and route”
 
 Do the same as you did for the Terms and Conditions page,
 but for Privacy Policy.
@@ -39,14 +39,18 @@ Match the style of terms.html.
 footer link href from "#" to "/privacy".
 4. Make sure the appearance looks like the website's theme
 
-git commit -m "landing: add privacy policy page and route”
+--> git commit -m "landing: add privacy policy page and route” 
+
+
+Part 2----Update Hero section 
+> Reference design is placed in teh root folder - Reference_redesignedHerosection.png
 
 I've attached a screenshot of the updated Spendly hero section design.
 
 Modify only the hero section in @templates/landing.html and @static/css/landing.css
 to match this image exactly. Do not touch any other part of the page.
 
-git commit -m "landing: redesign hero section to match mockup"
+--> git commit -m "landing: redesign hero section to match mockup"
 
 Add a modal to @templates/landing.html that opens when the user clicks
 "See how it works".
@@ -64,4 +68,4 @@ using any JS framework in this project
 
 Do not modify any other part of the page.
 
-git commit -m "landing: add youtube modal on see how it works click"
+--> git commit -m "landing: add youtube modal on see how it works click"
