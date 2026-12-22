@@ -1,0 +1,16 @@
+code repo :  https://github.com/campusx-official/spendly
+
+instructions : https://app.notion.com/p/Instructions-33c2ccb4fd728016bb85d71e9d5ae3c6
+Spec Document  https://app.notion.com/p/Spec-Document-33a2ccb4fd728085bdc5da7dfd844dac
+
+
+switch to bash mod eto eun commands- shift+1
+
+4) push project local code to remote in main branch
+ git add .
+ git commit -m "appln ready"
+ git push -u origin main
+
+  git push -u origin database-setup
+
+ 5 ) repo - https://github.com/vikasnikuu04/spendly
