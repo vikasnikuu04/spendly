@@ -14,3 +14,10 @@ switch to bash mod eto eun commands- shift+1
   git push -u origin database-setup
 
  5 ) repo - https://github.com/vikasnikuu04/spendly
+
+
+  6 )  add new feature steps--
+
+ git checkout -b feature/registration
+
+ 7 ) go to plan mode: press shft+tab
