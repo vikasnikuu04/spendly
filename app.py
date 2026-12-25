@@ -1,5 +1,7 @@
 import os
 import sqlite3
+from datetime import date, datetime, timedelta
+from typing import NamedTuple
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -113,6 +115,67 @@ def _inr(amount):
     return f"₹{amount:,.2f}"
 
 
+class DateFilter(NamedTuple):
+    """Validated `from`/`to` range for the profile page (both inclusive)."""
+    start: date | None = None
+    end: date | None = None
+    error: str | None = None
+
+    @property
+    def active(self):
+        return bool(self.start or self.end)
+
+    @property
+    def label(self):
+        def fmt(d):
+            return d.strftime("%d %b %Y")
+        if self.start and self.end:
+            return f"{fmt(self.start)} – {fmt(self.end)}"
+        if self.start:
+            return f"From {fmt(self.start)}"
+        if self.end:
+            return f"Up to {fmt(self.end)}"
+        return ""
+
+
+def _parse_date_filter(args):
+    """Validate the `from`/`to` query params (inclusive, YYYY-MM-DD).
+
+    Blank values are treated as absent. A malformed value, or from > to,
+    disables the filter and sets `error`.
+    """
+    parsed = {}
+    for key in ("from", "to"):
+        raw = args.get(key, "").strip()
+        if not raw:
+            continue
+        try:
+            parsed[key] = datetime.strptime(raw, "%Y-%m-%d").date()
+        except ValueError:
+            return DateFilter(error="Please enter valid dates (YYYY-MM-DD).")
+    start, end = parsed.get("from"), parsed.get("to")
+    if start and end and start > end:
+        return DateFilter(error="The start date must not be after the end date.")
+    return DateFilter(start=start, end=end)
+
+
+def _build_presets(today=None):
+    """Quick-range links for the filter bar, all ending today."""
+    today = today or date.today()
+
+    def range_url(start):
+        # `from` is a Python keyword, so it can't be passed as a kwarg directly.
+        return url_for("profile", **{"from": start.isoformat(),
+                                     "to": today.isoformat()})
+
+    return [
+        {"label": "This month", "url": range_url(today.replace(day=1))},
+        {"label": "Last 30 days", "url": range_url(today - timedelta(days=29))},
+        {"label": "This year", "url": range_url(today.replace(month=1, day=1))},
+        {"label": "All time", "url": url_for("profile")},
+    ]
+
+
 @app.route("/profile")
 def profile():
     if not session.get("user_id"):
@@ -125,15 +188,23 @@ def profile():
     user = dict(user_row)
     user["initials"] = "".join(w[0] for w in user["name"].split()[:2]).upper()
 
+    date_filter = _parse_date_filter(request.args)
+    date_from = date_filter.start.isoformat() if date_filter.start else None
+    date_to = date_filter.end.isoformat() if date_filter.end else None
+
     # ---- SUBAGENT 1 SECTION: transaction history (start) ----
     transactions = [
         {**t, "amount": _inr(t["amount"])}
-        for t in queries.get_recent_transactions(session["user_id"])
+        for t in queries.get_recent_transactions(
+            session["user_id"], date_from=date_from, date_to=date_to
+        )
     ]
     # ---- SUBAGENT 1 SECTION: transaction history (end) ----
 
     # ---- SUBAGENT 2 SECTION: summary stats (start) ----
-    _s = queries.get_summary_stats(session["user_id"])
+    _s = queries.get_summary_stats(
+        session["user_id"], date_from=date_from, date_to=date_to
+    )
     stats = {
         "total_spent": _inr(_s["total_spent"]),
         "transaction_count": _s["transaction_count"],
@@ -144,7 +215,9 @@ def profile():
     # ---- SUBAGENT 3 SECTION: category breakdown (start) ----
     # width_class maps to .w-<n> in style.css (no inline styles allowed).
     categories = []
-    for c in queries.get_category_breakdown(session["user_id"]):
+    for c in queries.get_category_breakdown(
+        session["user_id"], date_from=date_from, date_to=date_to
+    ):
         pct = c["pct"]
         step = 0 if pct <= 0 else min(100, max(5, int(round(pct / 5.0)) * 5))
         categories.append({
@@ -161,6 +234,8 @@ def profile():
         stats=stats,
         transactions=transactions,
         categories=categories,
+        date_filter=date_filter,
+        presets=_build_presets(),
     )
 
 
