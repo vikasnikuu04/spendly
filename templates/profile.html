@@ -16,6 +16,26 @@
             </div>
         </div>
 
+        <form class="filter-bar profile-panel" method="get" action="{{ url_for('profile') }}">
+            <div class="filter-fields">
+                <label class="filter-field">From
+                    <input type="date" class="form-input" name="from" value="{{ date_filter.start or '' }}">
+                </label>
+                <label class="filter-field">To
+                    <input type="date" class="form-input" name="to" value="{{ date_filter.end or '' }}">
+                </label>
+                <button type="submit" class="btn-primary">Apply</button>
+                <a class="btn-ghost" href="{{ url_for('profile') }}">Clear</a>
+            </div>
+            <div class="filter-presets">
+                {% for p in presets %}
+                <a class="filter-preset" href="{{ p.url }}">{{ p.label }}</a>
+                {% endfor %}
+            </div>
+            {% if date_filter.error %}<p class="filter-error" role="alert">{{ date_filter.error }}</p>{% endif %}
+            {% if date_filter.active %}<p class="filter-range">Showing {{ date_filter.label }}</p>{% endif %}
+        </form>
+
         <div class="stat-grid">
             <div class="stat-card">
                 <span class="stat-label">Total spent</span>
@@ -34,7 +54,7 @@
         <div class="profile-panel">
             <h2 class="profile-heading">Recent transactions</h2>
             {% if not transactions %}
-            <p class="empty-state">No expenses yet.</p>
+            <p class="empty-state">{% if date_filter.active %}No expenses in this date range.{% else %}No expenses yet.{% endif %}</p>
             {% endif %}
             <div class="txn-scroll">
                 <table class="txn-table">
@@ -63,7 +83,7 @@
         <div class="profile-panel">
             <h2 class="profile-heading">Spending by category</h2>
             {% if not categories %}
-            <p class="empty-state">No spending to break down yet.</p>
+            <p class="empty-state">{% if date_filter.active %}No spending in this date range.{% else %}No spending to break down yet.{% endif %}</p>
             {% endif %}
             <ul class="cat-list">
                 {% for c in categories %}

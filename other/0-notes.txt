@@ -1,4 +1,4 @@
-learcode repo :  https://github.com/campusx-official/spendly
+code repo :  https://github.com/campusx-official/spendly
 
 instructions : https://app.notion.com/p/Instructions-33c2ccb4fd728016bb85d71e9d5ae3c6
 Spec Document  https://app.notion.com/p/Spec-Document-33a2ccb4fd728085bdc5da7dfd844dac
