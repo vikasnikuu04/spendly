@@ -26,7 +26,7 @@ def test_get_login(client):
 def test_demo_login_redirects_to_home(client):
     resp = login(client)
     assert resp.status_code == 302
-    assert resp.headers["Location"].endswith("/")
+    assert resp.headers["Location"].endswith("/profile")
     with client.session_transaction() as sess:
         assert isinstance(sess["user_id"], int)
 
@@ -68,7 +68,7 @@ def test_login_page_redirects_when_logged_in(client):
     login(client)
     resp = client.get("/login")
     assert resp.status_code == 302
-    assert resp.headers["Location"].endswith("/")
+    assert resp.headers["Location"].endswith("/profile")
 
 
 def test_navbar_logged_out(client):
@@ -104,13 +104,13 @@ def test_registered_notice_still_shown(client):
     assert b"Account created" in client.get("/login?registered=1").data
 
 
-def test_welcome_message_after_login(client):
+def test_no_welcome_message_after_login(client):
     resp = client.post(
         "/login",
         data={"email": "demo@spendly.com", "password": "demo123"},
         follow_redirects=True,
     )
-    assert b"Welcome back!" in resp.data
+    assert b"Welcome back!" not in resp.data
     assert b"Sign out" in resp.data
 
 
@@ -127,5 +127,5 @@ def test_register_redirects_when_logged_in(client):
         client.post("/register", data={"name": "X", "email": "x@y.com", "password": "password123", "confirm_password": "password123"}),
     ):
         assert resp.status_code == 302
-        assert resp.headers["Location"].endswith("/")
+        assert resp.headers["Location"].endswith("/profile")
     assert db.get_user_by_email("x@y.com") is None
