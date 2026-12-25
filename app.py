@@ -4,6 +4,7 @@ import sqlite3
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
+from database import queries
 from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
 
 app = Flask(__name__)
@@ -107,40 +108,53 @@ def logout():
     return redirect(url_for("landing"))
 
 
+def _inr(amount):
+    """Format a number as Indian Rupees, e.g. 1234.5 -> ₹1,234.50."""
+    return f"₹{amount:,.2f}"
+
+
 @app.route("/profile")
 def profile():
     if not session.get("user_id"):
         return redirect(url_for("login"))
 
-    # PLACEHOLDER DATA — hardcoded for the Step 4 design pass.
-    # Step 5 replaces all of this with real database queries.
-    user = {
-        "name": "Demo User",
-        "email": "demo@spendly.com",
-        "initials": "DU",
-        "member_since": "January 2026",
-    }
-    stats = {
-        "total_spent": "₹5,914.74",
-        "transaction_count": 8,
-        "top_category": "Shopping",
-    }
+    user_row = queries.get_user_by_id(session["user_id"])
+    if user_row is None:
+        session.clear()
+        return redirect(url_for("login"))
+    user = dict(user_row)
+    user["initials"] = "".join(w[0] for w in user["name"].split()[:2]).upper()
+
+    # ---- SUBAGENT 1 SECTION: transaction history (start) ----
     transactions = [
-        {"date": "2026-12-22", "description": "Dinner out", "category": "Food", "amount": "₹320.00"},
-        {"date": "2026-12-15", "description": "New shoes", "category": "Shopping", "amount": "₹2,299.99"},
-        {"date": "2026-12-12", "description": "Movie and snacks", "category": "Entertainment", "amount": "₹499.00"},
-        {"date": "2026-12-08", "description": "Pharmacy", "category": "Health", "amount": "₹650.00"},
-        {"date": "2026-12-05", "description": "Electricity bill", "category": "Bills", "amount": "₹1,800.00"},
-        {"date": "2026-12-03", "description": "Metro card recharge", "category": "Transport", "amount": "₹120.50"},
+        {**t, "amount": _inr(t["amount"])}
+        for t in queries.get_recent_transactions(session["user_id"])
     ]
+    # ---- SUBAGENT 1 SECTION: transaction history (end) ----
+
+    # ---- SUBAGENT 2 SECTION: summary stats (start) ----
+    _s = queries.get_summary_stats(session["user_id"])
+    stats = {
+        "total_spent": _inr(_s["total_spent"]),
+        "transaction_count": _s["transaction_count"],
+        "top_category": _s["top_category"],
+    }
+    # ---- SUBAGENT 2 SECTION: summary stats (end) ----
+
+    # ---- SUBAGENT 3 SECTION: category breakdown (start) ----
     # width_class maps to .w-<n> in style.css (no inline styles allowed).
-    categories = [
-        {"name": "Shopping", "total": "₹2,299.99", "percent": 39, "width_class": "w-40"},
-        {"name": "Bills", "total": "₹1,800.00", "percent": 30, "width_class": "w-30"},
-        {"name": "Food", "total": "₹770.00", "percent": 13, "width_class": "w-15"},
-        {"name": "Health", "total": "₹650.00", "percent": 11, "width_class": "w-10"},
-        {"name": "Entertainment", "total": "₹499.00", "percent": 7, "width_class": "w-5"},
-    ]
+    categories = []
+    for c in queries.get_category_breakdown(session["user_id"]):
+        pct = c["pct"]
+        step = 0 if pct <= 0 else min(100, max(5, int(round(pct / 5.0)) * 5))
+        categories.append({
+            "name": c["name"],
+            "total": _inr(c["amount"]),
+            "percent": pct,
+            "width_class": f"w-{step}" if step else "w-0",
+        })
+    # ---- SUBAGENT 3 SECTION: category breakdown (end) ----
+
     return render_template(
         "profile.html",
         user=user,

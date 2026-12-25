@@ -867,6 +867,7 @@ body.modal-open { overflow: hidden; }
     border-radius: var(--radius-sm);
 }
 
+.w-0   { width: 0; }
 .w-5   { width: 5%; }
 .w-10  { width: 10%; }
 .w-15  { width: 15%; }
@@ -906,4 +907,9 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 600px) {
     .nav-links a:not(.nav-cta) { display: none; }
     .hero { padding: 3rem 1rem 3rem; }
+}
+
+.empty-state {
+    color: var(--ink-muted);
+    padding: 12px 0;
 }
