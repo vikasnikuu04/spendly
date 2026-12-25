@@ -25,3 +25,26 @@ switch to bash mod eto eun commands- shift+1
  
 
  7 ) go to plan mode: press shft+tab
+
+git checkout main
+ git pull origin main
+ git branch
+ delete locla branch 
+ git branch -d feature/profile-page-design-01
+  git branch -d feature/profile-page-design
+
+
+  Command and skills--
+
+  Merged in to skills
+  commands are user yriggered and skill sare used by claude when needed 
+
+We can have only 1 that is SKILLS, if you do not want  claude to use that 
+  skill while doings its work \task or trigger
+  that -- add this in the skill   
+  yaml frontmatter (has name and description) under description :
+
+  disable-model-invocation:true
+
+
+  ------ SUB AGENTS----- 12/24
