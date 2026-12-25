@@ -4,12 +4,74 @@
 
 {% block content %}
 
-<section class="auth-section">
-    <div class="auth-container">
-        <div class="auth-header">
-            <h1 class="auth-title">You're signed in</h1>
-            <p class="auth-subtitle">Your profile page is coming in Step 4.</p>
+<section class="profile-section">
+    <div class="profile-inner">
+
+        <div class="profile-card">
+            <div class="profile-avatar">{{ user.initials }}</div>
+            <div class="profile-info">
+                <h1 class="profile-name">{{ user.name }}</h1>
+                <p class="profile-email">{{ user.email }}</p>
+                <p class="profile-since">Member since {{ user.member_since }}</p>
+            </div>
         </div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <span class="stat-label">Total spent</span>
+                <span class="stat-value">{{ stats.total_spent }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Transactions</span>
+                <span class="stat-value">{{ stats.transaction_count }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Top category</span>
+                <span class="stat-value">{{ stats.top_category }}</span>
+            </div>
+        </div>
+
+        <div class="profile-panel">
+            <h2 class="profile-heading">Recent transactions</h2>
+            <div class="txn-scroll">
+                <table class="txn-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th class="txn-amount">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td>{{ t.date }}</td>
+                            <td>{{ t.description }}</td>
+                            <td><span class="badge badge-{{ t.category|lower }}">{{ t.category }}</span></td>
+                            <td class="txn-amount">{{ t.amount }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="profile-panel">
+            <h2 class="profile-heading">Spending by category</h2>
+            <ul class="cat-list">
+                {% for c in categories %}
+                <li class="cat-row">
+                    <div class="cat-meta">
+                        <span class="cat-name">{{ c.name }}</span>
+                        <span class="cat-total">{{ c.total }} · {{ c.percent }}%</span>
+                    </div>
+                    <div class="cat-track"><div class="cat-fill {{ c.width_class }}"></div></div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
     </div>
 </section>
 
