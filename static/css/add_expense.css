@@ -1,0 +1,33 @@
+/* Add-expense page — extends the shared auth form styles in style.css */
+
+select.form-input {
+    appearance: none;
+    cursor: pointer;
+}
+
+.optional-hint {
+    color: var(--ink-faint);
+    font-weight: 400;
+}
+
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.form-actions .btn-ghost {
+    text-align: center;
+}
+
+@media (min-width: 480px) {
+    .form-actions {
+        flex-direction: row-reverse;
+        align-items: center;
+    }
+
+    .form-actions .btn-submit {
+        flex: 1;
+    }
+}

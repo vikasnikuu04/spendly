@@ -1,3 +1,4 @@
+import math
 import os
 import sqlite3
 from datetime import date, datetime, timedelta
@@ -7,11 +8,22 @@ from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database import queries
-from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
+from database.db import (
+    create_expense, create_user, get_db, get_user_by_email, init_db, seed_db,
+)
+
+EXPENSE_CATEGORIES = [
+    "Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other",
+]
+MAX_DESCRIPTION_LENGTH = 200
+MAX_EXPENSE_AMOUNT = 10_000_000
 
 app = Flask(__name__)
 # The fallback key is for local development only; set SECRET_KEY in production.
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
+# Mitigate cross-site form posts and oversized request bodies.
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
 with app.app_context():
     init_db()
@@ -246,9 +258,72 @@ def analytics():
     return render_template("analytics.html")
 
 
-@app.route("/expenses/add")
+def _validate_expense_form(form):
+    """Validate the add-expense form fields.
+
+    Returns (amount, error). `amount` is the value rounded to 2 decimals when
+    the form is valid; otherwise `amount` is None and `error` is a message.
+    """
+    try:
+        amount = float(form["amount"])
+    except ValueError:
+        return None, "Please enter a valid amount."
+    if not math.isfinite(amount) or amount <= 0:
+        return None, "Amount must be greater than zero."
+    if amount > MAX_EXPENSE_AMOUNT:
+        return None, f"Amount must not exceed {_inr(MAX_EXPENSE_AMOUNT)}."
+
+    if form["category"] not in EXPENSE_CATEGORIES:
+        return None, "Please choose a category."
+
+    try:
+        datetime.strptime(form["date"], "%Y-%m-%d")
+    except ValueError:
+        return None, "Please enter a valid date (YYYY-MM-DD)."
+
+    if len(form["description"]) > MAX_DESCRIPTION_LENGTH:
+        return None, (
+            f"Description must be {MAX_DESCRIPTION_LENGTH} characters or fewer."
+        )
+    return round(amount, 2), None
+
+
+def _render_add_form(form, error=None):
+    return render_template(
+        "add_expense.html",
+        categories=EXPENSE_CATEGORIES,
+        max_description_length=MAX_DESCRIPTION_LENGTH,
+        form=form,
+        error=error,
+    )
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
 def add_expense():
-    return "Add expense — coming in Step 7"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    if request.method == "GET":
+        return _render_add_form({"date": date.today().isoformat()})
+
+    form = {
+        "amount": request.form.get("amount", "").strip(),
+        "category": request.form.get("category", "").strip(),
+        "date": request.form.get("date", "").strip(),
+        "description": request.form.get("description", "").strip(),
+    }
+    amount, error = _validate_expense_form(form)
+    if error:
+        return _render_add_form(form, error)
+
+    create_expense(
+        user_id=session["user_id"],
+        amount=amount,
+        category=form["category"],
+        expense_date=form["date"],
+        description=form["description"],
+    )
+    return redirect(url_for("profile"))
 
 
 @app.route("/expenses/<int:id>/edit")
@@ -262,4 +337,4 @@ def delete_expense(id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=os.environ.get("FLASK_DEBUG", "1") == "1", port=5001)

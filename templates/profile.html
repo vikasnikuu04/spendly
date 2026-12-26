@@ -53,8 +53,15 @@
 
         <div class="profile-panel">
             <h2 class="profile-heading">Recent transactions</h2>
+            <a href="{{ url_for('add_expense') }}" class="btn-primary">Add expense</a>
             {% if not transactions %}
-            <p class="empty-state">{% if date_filter.active %}No expenses in this date range.{% else %}No expenses yet.{% endif %}</p>
+            <p class="empty-state">
+                {% if date_filter.active %}
+                No expenses in this date range.
+                {% else %}
+                No expenses yet. <a href="{{ url_for('add_expense') }}">Add your first expense</a>.
+                {% endif %}
+            </p>
             {% endif %}
             <div class="txn-scroll">
                 <table class="txn-table">
