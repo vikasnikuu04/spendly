@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Spendly{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+{% endblock %}
+{% block content %}
+<section class="analytics-section">
+  <div class="analytics-card">
+    <img class="analytics-wash analytics-wash-lower" src="{{ url_for('static', filename='img/analytics/lower-corner-wash.svg') }}" alt="">
+    <img class="analytics-wash analytics-wash-upper" src="{{ url_for('static', filename='img/analytics/upper-corner-wash.svg') }}" alt="">
+
+    <div class="analytics-status">
+      <div class="analytics-clock-tile">
+        <img src="{{ url_for('static', filename='img/analytics/clock-outline.svg') }}" alt="" width="48" height="48">
+      </div>
+      <div class="analytics-badge">COMING SOON</div>
+    </div>
+
+    <div class="analytics-message">
+      <h1 class="analytics-title">Advanced Analytics</h1>
+      <p class="analytics-description">We're working on powerful insights and visualizations to help you understand your spending patterns better.</p>
+    </div>
+
+    <div class="analytics-footer">
+      <img src="{{ url_for('static', filename='img/analytics/progress-dots.svg') }}" alt="" width="60" height="14">
+      <p class="analytics-footer-note">We're crafting something special</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
