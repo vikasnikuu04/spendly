@@ -66,6 +66,21 @@ def get_user_by_email(email):
         conn.close()
 
 
+def create_expense(user_id, amount, category, expense_date, description):
+    """Insert an expense; a blank description is stored as an empty string."""
+    conn = get_db()
+    try:
+        cur = conn.execute(
+            "INSERT INTO expenses (user_id, amount, category, date, description) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (user_id, amount, category, expense_date, description),
+        )
+        conn.commit()
+        return cur.lastrowid
+    finally:
+        conn.close()
+
+
 def seed_db():
     conn = get_db()
     try:
