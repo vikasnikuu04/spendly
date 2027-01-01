@@ -99,7 +99,7 @@ pytest -s
 | `GET /logout` | Implemented — Step 3 |
 | `GET /profile` | Implemented — Steps 4–5 (live data); Step 6 adds `from`/`to` date filter |
 | `GET /expenses/add` | Stub — Step 7 |
-| `GET /expenses/<id>/edit` | Stub — Step 8 |
+| `GET/POST /expenses/<id>/edit` | Implemented — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
