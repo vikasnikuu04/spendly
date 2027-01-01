@@ -46,18 +46,19 @@ def get_user_by_id(user_id):
 # ================================================================== #
 
 def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
-    """Return list of dicts: date, description, category, amount (float),
+    """Return list of dicts: id, date, description, category, amount (float),
     newest first."""
     clause, extra = _date_clause(date_from, date_to)
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             f"WHERE user_id = ?{clause} ORDER BY date DESC, id DESC LIMIT ?",
             (user_id, *extra, limit),
         ).fetchall()
         return [
             {
+                "id": r["id"],
                 "date": r["date"],
                 "description": r["description"],
                 "category": r["category"],

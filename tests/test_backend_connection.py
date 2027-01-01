@@ -57,7 +57,7 @@ def test_recent_transactions_newest_first(client):
     rows = queries.get_recent_transactions(seed_user_id())
     assert len(rows) == 8
     assert [r["date"] for r in rows] == sorted((r["date"] for r in rows), reverse=True)
-    assert set(rows[0]) == {"date", "description", "category", "amount"}
+    assert set(rows[0]) == {"id", "date", "description", "category", "amount"}
 
 
 def test_recent_transactions_limit_and_empty(client):

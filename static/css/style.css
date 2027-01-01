@@ -827,6 +827,9 @@ body.modal-open { overflow: hidden; }
 
 .txn-table .txn-amount { text-align: right; font-weight: 500; }
 
+.txn-edit { color: var(--accent); font-weight: 500; }
+.txn-edit:hover { text-decoration: underline; }
+
 .badge {
     display: inline-block;
     padding: 0.15rem 0.6rem;

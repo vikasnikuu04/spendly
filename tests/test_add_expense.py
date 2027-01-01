@@ -346,12 +346,6 @@ def test_profile_empty_state_links_to_add_expense(client):
     assert 'href="/expenses/add"' in html
 
 
-def test_edit_stub_unchanged(auth):
-    r = auth.get("/expenses/1/edit")
-    assert r.status_code == 200
-    assert b"Step 8" in r.data
-
-
 def test_delete_stub_unchanged(auth):
     r = auth.get("/expenses/1/delete")
     assert r.status_code == 200

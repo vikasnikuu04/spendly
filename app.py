@@ -4,12 +4,13 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from typing import NamedTuple
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, abort, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database import queries
 from database.db import (
-    create_expense, create_user, get_db, get_user_by_email, init_db, seed_db,
+    create_expense, create_user, get_db, get_expense, get_user_by_email, init_db,
+    seed_db, update_expense,
 )
 
 EXPENSE_CATEGORIES = [
@@ -326,9 +327,48 @@ def add_expense():
     return redirect(url_for("profile"))
 
 
-@app.route("/expenses/<int:id>/edit")
+def _render_edit_form(expense_id, form, error=None):
+    return render_template(
+        "edit_expense.html",
+        categories=EXPENSE_CATEGORIES,
+        max_description_length=MAX_DESCRIPTION_LENGTH,
+        expense_id=expense_id,
+        form=form,
+        error=error,
+    )
+
+
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
 def edit_expense(id):
-    return "Edit expense — coming in Step 8"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    expense = get_expense(id, session["user_id"])
+    if expense is None:
+        abort(404)
+
+    if request.method == "GET":
+        return _render_edit_form(id, {
+            "amount": f"{expense['amount']:.2f}",
+            "category": expense["category"],
+            "date": expense["date"],
+            "description": expense["description"] or "",
+        })
+
+    form = {
+        key: request.form.get(key, "").strip()
+        for key in ("amount", "category", "date", "description")
+    }
+    amount, error = _validate_expense_form(form)
+    if error:
+        return _render_edit_form(id, form, error)
+
+    if not update_expense(
+        id, session["user_id"], amount, form["category"],
+        form["date"], form["description"],
+    ):
+        abort(404)
+    return redirect(url_for("profile"))
 
 
 @app.route("/expenses/<int:id>/delete")
