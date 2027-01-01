@@ -9,8 +9,8 @@ from werkzeug.security import check_password_hash
 
 from database import queries
 from database.db import (
-    create_expense, create_user, get_db, get_expense, get_user_by_email, init_db,
-    seed_db, update_expense,
+    create_expense, create_user, delete_expense as db_delete_expense, get_db,
+    get_expense, get_user_by_email, init_db, seed_db, update_expense,
 )
 
 EXPENSE_CATEGORIES = [
@@ -371,9 +371,23 @@ def edit_expense(id):
     return redirect(url_for("profile"))
 
 
-@app.route("/expenses/<int:id>/delete")
+@app.route("/expenses/<int:id>/delete", methods=["GET", "POST"])
 def delete_expense(id):
-    return "Delete expense — coming in Step 9"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    expense = get_expense(id, session["user_id"])
+    if expense is None:
+        abort(404)
+
+    if request.method == "GET":
+        return render_template(
+            "delete_expense.html", expense=expense, amount=_inr(expense["amount"])
+        )
+
+    if not db_delete_expense(id, session["user_id"]):
+        abort(404)
+    return redirect(url_for("profile"))
 
 
 if __name__ == "__main__":

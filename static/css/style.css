@@ -603,6 +603,8 @@ body.modal-open { overflow: hidden; }
 }
 
 .btn-submit:hover { background: var(--accent); }
+.btn-danger { background: var(--danger); }
+.btn-danger:hover { background: var(--ink); }
 
 .auth-switch {
     text-align: center;
@@ -829,6 +831,9 @@ body.modal-open { overflow: hidden; }
 
 .txn-edit { color: var(--accent); font-weight: 500; }
 .txn-edit:hover { text-decoration: underline; }
+
+.txn-delete { color: var(--danger); font-weight: 500; margin-left: 0.9rem; }
+.txn-delete:hover { text-decoration: underline; }
 
 .badge {
     display: inline-block;
