@@ -346,12 +346,6 @@ def test_profile_empty_state_links_to_add_expense(client):
     assert 'href="/expenses/add"' in html
 
 
-def test_delete_stub_unchanged(auth):
-    r = auth.get("/expenses/1/delete")
-    assert r.status_code == 200
-    assert b"Step 9" in r.data
-
-
 # ---------------- hardening ---------------- #
 
 def test_amount_above_maximum_rejected(auth):

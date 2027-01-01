@@ -187,12 +187,6 @@ def test_update_expense_wrong_user_returns_false(client):
     assert db.get_expense(eid, other) is None
 
 
-def test_delete_stub_unchanged(auth):
-    r = auth.get("/expenses/1/delete")
-    assert r.status_code == 200
-    assert b"Step 9" in r.data
-
-
 def test_profile_stats_and_breakdown_reflect_edit(auth):
     from database import queries
     user = uid()
